@@ -1829,11 +1829,15 @@ def where(cond, x, y, keep_attrs=None):
     if keep_attrs is True:
         # keep the attributes of x, the second parameter, by default to
         # be consistent with the `where` method of `DataArray` and `Dataset`
-        keep_attrs = lambda attrs, context: attrs[1]
+        def keep_attrs(attrs, context):
+            # attrs[1] corresponds to x, but x might be a scalar without attrs
+            if len(attrs) > 1 and attrs[1] is not None:
+                return attrs[1]
+            # fallback to empty dict if x has no attrs
+            return {}
 
     # alignment for three arguments is complicated, so don't support it yet
-    return apply_ufunc(
-        duck_array_ops.where,
+    return apply_ufunc(        duck_array_ops.where,
         cond,
         x,
         y,
